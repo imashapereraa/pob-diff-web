@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoB Diff</title>
+<style>
+:root {
+  --ground:   #0e0d12;
+  --panel:    #141319;
+  --panel-2:  #1c1a22;
+  --panel-3:  #23212c;
+  --rule:     #2e2b3a;
+  --rule-lit: #3e3a50;
+  --ink:      #e2dfd6;
+  --ink-mid:  #9f99ae;
+  --ink-dim:  #6a6479;
+  --gain:     #4dd0c7;
+  --gain-dim: #1a4a44;
+  --loss:     #e88568;
+  --loss-dim: #5a2a1e;
+  --unknown:  #5d5578;
+  --accent:   #4dd0c7;
+  --r-normal: #c8c8c8;
+  --r-magic:  #8a8aff;
+  --r-rare:   #ffd700;
+  --r-unique: #d47323;
+  --r-gem:    #2ec4bb;
+  --r-tree:   #a88fd6;
+  --mono: ui-monospace,"SF Mono","JetBrains Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --sans: system-ui,-apple-system,"Segoe UI",Helvetica,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--ground);color:var(--ink);font-family:var(--mono);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:var(--r-gem)}
+.wrap{max-width:1520px;margin:0 auto;padding:24px 20px 120px}
+
+/* ---- header ---- */
+.header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.header h1{font-family:var(--sans);font-size:16px;font-weight:700;letter-spacing:-0.02em}
+.header .spacer{flex:1}
+.header-actions{display:flex;gap:8px}
+
+/* ---- build cards ---- */
+.builds{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.build-card{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px;position:relative}
+.build-card.yours{border-left:3px solid var(--loss)}
+.build-card.theirs{border-left:3px solid var(--gain)}
+.build-tag{font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px}
+.build-card.yours .build-tag{color:var(--loss)}
+.build-card.theirs .build-tag{color:var(--gain)}
+.build-name{font-family:var(--sans);font-size:14px;font-weight:600;margin-bottom:2px}
+.build-class{font-size:11.5px;color:var(--ink-mid)}
+
+/* ---- tabs ---- */
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--rule);margin:20px 0 0}
+.tab{background:transparent;border:0;color:var(--ink-dim);font-family:var(--mono);font-size:11.5px;letter-spacing:0.06em;
+  text-transform:uppercase;padding:10px 18px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:color .15s}
+.tab:hover{color:var(--ink)}
+.tab.active{color:var(--ink);border-bottom-color:var(--accent)}
+.tab-panel{display:none;padding:16px 0}
+.tab-panel.active{display:block}
+
+/* ---- skill selector ---- */
+.skill-section{margin:16px 0}
+.skill-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.skill-col label{display:block;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px}
+.skill-select{width:100%;background:var(--panel);border:1px solid var(--rule);border-radius:4px;color:var(--ink);font-family:var(--mono);
+  font-size:12px;padding:8px 10px;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236b6479'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.skill-select:hover{border-color:var(--rule-lit)}
+.skill-select:focus{outline:2px solid var(--accent);outline-offset:-1px}
+
+/* ---- skill comparison ---- */
+.skill-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.skill-panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.skill-panel h3{font-family:var(--sans);font-size:12px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.skill-panel h3 .slot-tag{font-size:9px;color:var(--ink-dim);background:var(--panel-2);padding:2px 6px;border-radius:3px}
+.skill-gems{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+.gem-tag{font-size:10px;color:var(--r-gem);background:rgba(46,196,187,.08);border:1px solid rgba(46,196,187,.2);
+  padding:2px 7px;border-radius:3px;white-space:nowrap}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.stat-item{padding:6px 0;border-top:1px solid var(--rule)}
+.stat-item:nth-child(-n+2){border-top:0}
+.stat-label{font-size:10px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:0.08em}
+.stat-value{font-size:15px;font-weight:500;margin-top:1px}
+.stat-value.highlight{color:var(--r-rare)}
+.dps-delta{display:inline-block;font-size:11px;margin-left:6px;font-weight:400}
+.dps-delta.up{color:var(--gain)}
+.dps-delta.down{color:var(--loss)}
+
+/* ---- config/buffs ---- */
+.config-section{margin:16px 0}
+.config-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.config-header{background:var(--panel-2);padding:8px 12px;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-dim);
+  border-bottom:1px solid var(--rule)}
+.config-cell{padding:7px 12px;font-size:12px;border-bottom:1px solid var(--rule)}
+.config-cell:last-child{border-bottom:0}
+.config-cell.name{color:var(--ink-mid)}
+.config-cell.diff{background:rgba(255,215,0,.05)}
+.config-val-true{color:var(--gain)}
+.config-val-false{color:var(--loss)}
+.config-val-missing{color:var(--ink-dim);font-style:italic}
+
+/* ---- equipment paperdoll ---- */
+.equip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:620px;margin:4px auto 14px}
+.equip-slot{background:transparent;border:1px dashed var(--rule);border-radius:5px;padding:10px 12px;min-height:74px;
+  display:flex;flex-direction:column;justify-content:center;transition:border-color .12s,background .12s}
+.equip-slot.active{background:var(--panel);border:1px solid var(--rule-lit);cursor:pointer}
+.equip-slot.active:hover{border-color:var(--gain);background:var(--panel-2)}
+.equip-slot .es-tag{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-dim);font-family:var(--sans);margin-bottom:3px}
+.equip-slot.active .es-tag{color:var(--ink-mid)}
+.equip-slot .es-name{font-size:11px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.equip-slot .es-swap{font-size:11px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.equip-slot .es-swap .arrow{color:var(--ink-dim);font-size:10px}
+.equip-slot .es-effect{font-size:10px;margin-top:5px;display:block}
+.equip-slot .es-empty{font-size:10px;color:var(--ink-dim);font-style:italic}
+.equip-extra{display:flex;flex-wrap:wrap;gap:8px;max-width:620px;margin:0 auto 8px}
+.equip-extra .equip-slot{flex:1;min-width:170px;background:var(--panel);border:1px solid var(--rule-lit);cursor:pointer}
+.equip-extra .equip-slot:hover{border-color:var(--gain);background:var(--panel-2)}
+.equip-extra .es-kind-label{font-size:12px;display:block;margin-top:3px}
+
+/* ---- matrix (from original viewer) ---- */
+.bar-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule);margin-bottom:2px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--ink-dim);font-family:var(--mono);font-size:11px;letter-spacing:0.06em;
+  text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:all .12s}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button:hover{color:var(--ink);background:var(--panel)}
+.seg button[aria-pressed="true"]{color:var(--ground);background:var(--ink)}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bar-ctrl .hint{font-size:11px;color:var(--ink-dim);margin-left:auto}
+.ghost-btn{background:transparent;border:1px solid var(--rule);border-radius:4px;color:var(--ink-mid);font-family:var(--mono);
+  font-size:11px;letter-spacing:0.06em;text-transform:uppercase;padding:6px 12px;cursor:pointer;transition:all .12s}
+.ghost-btn:hover{color:var(--ink);border-color:var(--rule-lit)}
+
+.scroller{overflow-x:auto;overflow-y:visible}
+table.matrix{border-collapse:separate;border-spacing:0;width:100%}
+table.matrix th,table.matrix td{padding:0}
+table.matrix thead th{position:sticky;top:0;z-index:3;background:var(--ground);border-bottom:1px solid var(--rule-lit);vertical-align:bottom;padding:10px 8px 8px;text-align:right;font-weight:400}
+table.matrix thead th.src-head{left:0;z-index:4;text-align:left;min-width:250px;max-width:250px}
+.stat-head{cursor:pointer;user-select:none;min-width:108px}
+.stat-head:hover .stat-name{color:var(--ink)}
+.stat-name{display:block;font-size:11px;color:var(--ink-mid);letter-spacing:0.02em;white-space:nowrap}
+.stat-head[data-active="1"] .stat-name{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.stat-gap{display:block;font-size:12.5px;margin-top:3px;white-space:nowrap}
+.stat-vals{display:block;font-size:10px;color:var(--ink-dim);margin-top:1px;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--rule)}
+tbody td{border-bottom:1px solid var(--rule)}
+tbody tr:hover td{background:var(--panel)}
+tbody tr[data-sel="1"] td{background:var(--panel-2)}
+td.src{position:sticky;left:0;z-index:2;background:var(--ground);min-width:250px;max-width:250px;padding:8px 12px 8px 0}
+tbody tr:hover td.src{background:var(--panel)}
+tbody tr[data-sel="1"] td.src{background:var(--panel-2)}
+.src-btn{display:block;width:100%;text-align:left;background:transparent;border:0;padding:0;cursor:pointer;font-family:var(--mono);color:inherit}
+.src-kind{display:inline-block;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-dim);border:1px solid var(--rule-lit);border-radius:2px;padding:0 4px;margin-right:6px;vertical-align:1px}
+.src-label{font-size:12.5px;color:var(--ink)}
+.src-swap{display:block;font-size:10.5px;color:var(--ink-dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.src-swap .arrow{color:var(--ink-dim);margin:0 4px}
+.rar-NORMAL{color:var(--r-normal)}.rar-MAGIC{color:var(--r-magic)}.rar-RARE{color:var(--r-rare)}.rar-UNIQUE,.rar-RELIC{color:var(--r-unique)}.rar-NONE{color:var(--ink-dim);font-style:italic}
+.kind-tree .src-label{color:var(--r-tree)}.kind-gems .src-label{color:var(--r-gem)}
+td.cell{position:relative;height:52px;min-width:118px}
+.cellwrap{position:relative;height:52px}
+.axis{position:absolute;top:6px;bottom:6px;left:50%;width:1px;background:var(--rule-lit);opacity:.6}
+.bar-main{position:absolute;top:21px;height:10px;border-radius:2px}
+.bar-range{position:absolute;top:17px;height:18px;border-radius:2px;opacity:.18}
+.bar-pos{background:var(--gain)}.bar-neg{background:var(--loss)}
+.range-pos{background:var(--gain)}.range-neg{background:var(--loss)}
+.cell-num{position:absolute;left:0;right:0;bottom:3px;font-size:10px;text-align:center;color:var(--ink-dim);white-space:nowrap;pointer-events:none}
+td.cell[data-sig="1"] .cell-num{color:var(--ink-mid)}
+.cell-flag{position:absolute;top:3px;right:4px;font-size:9px;color:var(--r-rare);letter-spacing:0.05em}
+tr.residual td{border-top:1px solid var(--rule-lit)}
+tr.residual .src-label{color:var(--ink-mid)}
+tr.residual .bar-main{opacity:.55;background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.45) 3px 6px)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px;font-family:var(--sans);font-size:11.5px;color:var(--ink-dim)}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:1px;vertical-align:0}
+.lg-gain::before{background:var(--gain)}.lg-loss::before{background:var(--loss)}
+.lg-range::before{background:var(--gain);opacity:.25}
+.lg-res::before{background:var(--unknown);background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.5) 3px 6px)}
+
+/* ---- drawer ---- */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);background:var(--panel);border-left:1px solid var(--rule-lit);
+  transform:translateX(101%);transition:transform 180ms ease;z-index:40;overflow-y:auto;padding:20px 22px 60px;
+  box-shadow:-18px 0 40px rgba(0,0,0,.45)}
+.drawer[data-open="1"]{transform:translateX(0)}
+.drawer h2{font-family:var(--sans);font-size:14px;margin:0 0 2px;font-weight:600}
+.drawer .drawer-sub{font-size:11px;color:var(--ink-dim);margin:0 0 18px}
+.drawer-close{position:absolute;top:14px;right:16px;background:transparent;border:0;color:var(--ink-dim);font-size:18px;cursor:pointer;line-height:1;padding:4px 8px}
+.drawer-close:hover{color:var(--ink)}
+.sec-label{font-size:9.5px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-dim);margin:22px 0 8px;border-bottom:1px solid var(--rule);padding-bottom:5px}
+.modline{font-size:11.5px;padding:1.5px 0 1.5px 16px;position:relative;white-space:pre-wrap}
+.modline::before{position:absolute;left:0;opacity:.75}
+.mod-add{color:var(--gain)}.mod-add::before{content:"+"}
+.mod-del{color:var(--loss)}.mod-del::before{content:"\2212"}
+.mod-same{color:var(--ink-dim)}.mod-same::before{content:"\00b7"}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;padding:3px 0}
+.kv+.kv{border-top:1px solid var(--rule)}
+.kv .k{color:var(--ink-mid)}.kv .v{text-align:right;white-space:nowrap}
+.caveat{font-family:var(--sans);font-size:11.5px;color:var(--ink-mid);border-left:2px solid var(--r-rare);padding:6px 0 6px 10px;margin:16px 0 0}
+.bridge-step{display:grid;grid-template-columns:190px 1fr 96px;gap:10px;align-items:center;font-size:11.5px;padding:3px 0}
+.bridge-step .bl{color:var(--ink-mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bridge-track{position:relative;height:13px;background:rgba(255,255,255,.03);border-radius:1px}
+.bridge-fill{position:absolute;top:0;bottom:0;border-radius:1px}
+.bridge-step .bv{text-align:right}
+.bridge-anchor{border-top:1px solid var(--rule-lit);border-bottom:1px solid var(--rule-lit);margin:6px 0;padding:6px 0}
+.bridge-anchor .bl{color:var(--ink)}
+
+/* ---- drop zone / link form ---- */
+.empty{padding:48px 20px 40px;text-align:center;color:var(--ink-dim);border:1px dashed var(--rule);border-radius:6px;margin-top:24px}
+.empty h2{font-family:var(--sans);font-size:14px;color:var(--ink-mid);font-weight:500;margin:0 0 8px}
+.empty p{margin:0 auto 16px;max-width:46ch;font-family:var(--sans);font-size:12.5px}
+.empty.drag-over{border-color:var(--r-gem);color:var(--ink)}
+#app{display:none}
+
+.link-form{max-width:460px;margin:0 auto;text-align:left}
+.link-row{margin-bottom:12px}
+.link-row label{display:block;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px;font-family:var(--sans)}
+.link-input{width:100%;background:var(--panel);border:1px solid var(--rule);border-radius:4px;color:var(--ink);font-family:var(--mono);
+  font-size:12.5px;padding:9px 11px}
+.link-input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--rule-lit)}
+.link-input::placeholder{color:var(--ink-dim)}
+.primary-btn{width:100%;background:var(--gain);border:1px solid var(--gain);border-radius:4px;color:var(--ground);font-family:var(--mono);
+  font-size:11.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:10px 16px;cursor:pointer;margin-top:6px;transition:opacity .12s}
+.primary-btn:hover{opacity:0.88}
+.primary-btn:disabled{opacity:0.5;cursor:default}
+.link-status{font-family:var(--sans);font-size:12px;color:var(--ink-mid);margin-top:12px;min-height:1.4em}
+.link-status.error{color:var(--loss)}
+.or-divider{display:flex;align-items:center;gap:12px;max-width:460px;margin:22px auto;color:var(--ink-dim);font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:0.08em}
+.or-divider::before,.or-divider::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+@media(max-width:900px){
+  .builds,.skill-row,.skill-compare{grid-template-columns:1fr}
+  .config-grid{grid-template-columns:1fr 1fr 1fr}
+  td.src,table.matrix thead th.src-head{min-width:170px;max-width:170px}
+}
+@media(max-width:600px){
+  .wrap{padding:14px 10px 80px}
+  .config-grid{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.drawer{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="empty" id="drop">
+  <h2>Compare two Path of Exile builds</h2>
+  <p>Paste a pobb.in (or Pastebin) link for each build — or a raw PoB export code.</p>
+  <div class="link-form">
+    <div class="link-row">
+      <label for="linkA">Your build</label>
+      <input type="text" class="link-input" id="linkA" placeholder="https://pobb.in/...">
+    </div>
+    <div class="link-row">
+      <label for="linkB">Imported build</label>
+      <input type="text" class="link-input" id="linkB" placeholder="https://pobb.in/...">
+    </div>
+    <button class="primary-btn" id="btnCompare">Compare builds</button>
+    <div class="link-status" id="linkStatus"></div>
+  </div>
+  <div class="or-divider">or</div>
+  <button class="ghost-btn" id="btnPick">Load a pob-diff.json file</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+</div>
+
+<div id="app">
+
+  <header class="header">
+    <h1>PoB Diff</h1>
+    <div class="spacer"></div>
+    <div class="header-actions">
+      <button class="ghost-btn" id="btnChangeBuilds">Change builds</button>
+      <button class="ghost-btn" id="btnLoadNew">Load JSON</button>
+    </div>
+  </header>
+
+  <div class="builds" id="buildCards"></div>
+
+  <div class="tabs" id="tabBar">
+    <button class="tab active" data-tab="skills">Skills</button>
+    <button class="tab" data-tab="config">Buffs &amp; Config</button>
+    <button class="tab" data-tab="matrix">Contribution Matrix</button>
+  </div>
+
+  <!-- Skills tab -->
+  <div class="tab-panel active" id="panel-skills">
+    <div class="skill-section">
+      <div class="skill-row">
+        <div class="skill-col">
+          <label>Your build's active skill</label>
+          <select class="skill-select" id="skillA"></select>
+        </div>
+        <div class="skill-col">
+          <label>Imported build's active skill</label>
+          <select class="skill-select" id="skillB"></select>
+        </div>
+      </div>
+    </div>
+    <div class="skill-compare" id="skillCompare"></div>
+  </div>
+
+  <!-- Config tab -->
+  <div class="tab-panel" id="panel-config">
+    <div class="config-section" id="configSection"></div>
+  </div>
+
+  <!-- Matrix tab -->
+  <div class="tab-panel" id="panel-matrix">
+    <div id="equipSection"></div>
+    <div class="bar-ctrl" id="matrixControls">
+      <div class="seg" id="groupSeg" role="group" aria-label="Stat group"></div>
+      <button class="ghost-btn" id="btnBridge">Bridge for selected stat</button>
+      <span class="hint">Row → diff · Column → sort · Again → bridge</span>
+    </div>
+    <div class="scroller"><table class="matrix" id="matrix"></table></div>
+    <div class="legend">
+      <span class="lg-gain">Imported build is ahead</span>
+      <span class="lg-loss">Your build is ahead</span>
+      <span class="lg-range">Spread between measurement directions</span>
+      <span class="lg-res">Interaction / unattributed</span>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <button class="drawer-close" id="drawerClose" aria-label="Close">&times;</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<script>
+"use strict";
+
+var DOC = null;
+var STATE = { group: null, sortStat: null, selected: null, skillA: -1, skillB: -1, linkA: "", linkB: "" };
+
+/* ---- backend API ----
+   Override at runtime with ?api=https://your-app.fly.dev or by setting
+   window.POB_DIFF_API before this script runs. */
+var API_BASE = (function() {
+  var q = new URLSearchParams(location.search).get("api");
+  if (q) return q.replace(/\/$/, "");
+  if (window.POB_DIFF_API) return window.POB_DIFF_API.replace(/\/$/, "");
+  return "https://pob-diff-api.fly.dev";
+})();
+
+/* ---- formatting ---- */
+
+function fmtStat(v, fmt) {
+  if (v == null || !isFinite(v)) return "—";
+  switch (fmt) {
+    case "pct":  return v.toFixed(1) + "%";
+    case "mult": return v.toFixed(2) + "x";
+    case "dec1": return v.toFixed(1);
+    case "dec2": return v.toFixed(2);
+    default:
+      var a = Math.abs(v);
+      if (a >= 1e9) return (v/1e9).toFixed(2) + "b";
+      if (a >= 1e6) return (v/1e6).toFixed(2) + "m";
+      if (a >= 1e4) return Math.round(v/1e3) + "k";
+      return Math.round(v).toLocaleString();
+  }
+}
+function fmtDelta(v, fmt) {
+  if (v == null || !isFinite(v) || v === 0) return "0";
+  return (v > 0 ? "+" : "−") + fmtStat(Math.abs(v), fmt);
+}
+function fmtDPS(v) {
+  if (!v || !isFinite(v) || v === 0) return "0";
+  if (v >= 1e6) return (v/1e6).toFixed(2) + "m";
+  if (v >= 1e3) return (v/1e3).toFixed(1) + "k";
+  return Math.round(v).toLocaleString();
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ---- model (matrix) ---- */
+
+function contribOf(source, statKey) {
+  var c = source.contrib && source.contrib[statKey];
+  if (!c) return null;
+  var f = (typeof c.fwd === "number" && isFinite(c.fwd)) ? c.fwd : null;
+  var r = (typeof c.rev === "number" && isFinite(c.rev)) ? c.rev : null;
+  if (f === null && r === null) return null;
+  if (f === null) return { mean: r, lo: r, hi: r, split: false };
+  if (r === null) return { mean: f, lo: f, hi: f, split: false };
+  var mean = (f + r) / 2, lo = Math.min(f, r), hi = Math.max(f, r);
+  var span = hi - lo, scale = Math.max(Math.abs(mean), 1e-9);
+  return { mean: mean, lo: lo, hi: hi, fwd: f, rev: r, split: span > scale * 0.5 && span > 0 };
+}
+function statsInGroup(g) { return DOC.stats.filter(function(s){return s.group===g}); }
+function groups() {
+  var seen = [], out = [];
+  DOC.stats.forEach(function(s){ if (seen.indexOf(s.group)===-1){seen.push(s.group);out.push(s.group)} });
+  return out;
+}
+function residualFor(stat) {
+  var total = stat.b - stat.a, sum = 0;
+  DOC.sources.forEach(function(src){ var c=contribOf(src,stat.key); if(c) sum+=c.mean; });
+  return total - sum;
+}
+
+/* ---- tabs ---- */
+
+document.getElementById("tabBar").addEventListener("click", function(e) {
+  var btn = e.target.closest(".tab");
+  if (!btn) return;
+  var tab = btn.getAttribute("data-tab");
+  document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("active", t===btn) });
+  document.querySelectorAll(".tab-panel").forEach(function(p){ p.classList.toggle("active", p.id==="panel-"+tab) });
+});
+
+/* ---- load ---- */
+
+function load(doc) {
+  if (!doc || !doc.stats || !doc.sources) { alert("Not a valid pob-diff JSON."); return; }
+  DOC = doc;
+  STATE.group = groups()[0];
+  STATE.sortStat = null;
+  STATE.selected = null;
+
+  document.getElementById("drop").style.display = "none";
+  document.getElementById("app").style.display = "block";
+
+  renderBuildCards();
+  renderSkillSelectors();
+  renderConfig();
+  renderEquipment();
+  renderGroupSeg();
+  renderMatrix();
+}
+
+/* ---- equipment paperdoll ---- */
+
+function topStatFor(src) {
+  var best = null;
+  DOC.stats.forEach(function(s) {
+    var c = contribOf(src, s.key);
+    if (c && (!best || Math.abs(c.mean) > Math.abs(best.mean))) best = { label: s.label, mean: c.mean, fmt: s.fmt };
+  });
+  return best;
+}
+
+function renderEquipment() {
+  var el = document.getElementById("equipSection");
+  if (!el) return;
+  var itemSrc = {}, nonItem = [];
+  DOC.sources.forEach(function(src) {
+    if (src.kind === "item") itemSrc[src.label] = src; else nonItem.push(src);
+  });
+  var offhand = itemSrc["Quiver"] ? "Quiver" : (itemSrc["Shield"] ? "Shield" : "Weapon 2");
+  var grid = [null, "Helmet", "Amulet", "Weapon 1", "Body Armour", offhand, "Ring 1", "Belt", "Ring 2", "Gloves", "Boots", null];
+
+  var h = "<div class='equip-grid'>";
+  grid.forEach(function(slot) {
+    if (!slot) { h += "<div></div>"; return; }
+    var src = itemSrc[slot], active = !!src;
+    h += "<div class='equip-slot" + (active ? " active" : "") + "'" + (active ? " data-equip-src='" + esc(src.id) + "'" : "") + ">";
+    h += "<span class='es-tag'>" + esc(slot) + "</span>";
+    if (active) {
+      var a = src.a || {}, b = src.b || {};
+      if (a.title || b.title) {
+        h += "<span class='es-name rar-" + esc(a.rarity || "NONE") + "'>" + esc(a.title || "(none)") + "</span>";
+        h += "<span class='es-swap'><span class='arrow'>&rarr; </span><span class='rar-" + esc(b.rarity || "NONE") + "'>" + esc(b.title || "(none)") + "</span></span>";
+      }
+      var ts = topStatFor(src);
+      if (ts) {
+        var col = ts.mean > 0 ? "var(--gain)" : "var(--loss)";
+        h += "<span class='es-effect' style='color:" + col + "'>" + fmtDelta(ts.mean, ts.fmt) + " " + esc(ts.label) + "</span>";
+      }
+    } else {
+      h += "<span class='es-empty'>no change</span>";
+    }
+    h += "</div>";
+  });
+  h += "</div>";
+
+  if (nonItem.length) {
+    h += "<div class='equip-extra'>";
+    nonItem.forEach(function(src) {
+      var kCol = src.kind === "tree" ? "var(--r-tree)" : (src.kind === "gems" ? "var(--r-gem)" : "var(--ink)");
+      var ts = topStatFor(src);
+      h += "<div class='equip-slot' data-equip-src='" + esc(src.id) + "'>";
+      h += "<span class='es-tag'>" + esc(src.kind) + "</span>";
+      h += "<span class='es-kind-label' style='color:" + kCol + "'>" + esc(src.label) + "</span>";
+      if (src.kind === "tree" && src.detail) h += "<span class='es-empty'>" + src.detail.length + " nodes</span>";
+      if (ts) {
+        var col = ts.mean > 0 ? "var(--gain)" : "var(--loss)";
+        h += "<span class='es-effect' style='color:" + col + "'>" + fmtDelta(ts.mean, ts.fmt) + " " + esc(ts.label) + "</span>";
+      }
+      h += "</div>";
+    });
+    h += "</div>";
+  }
+
+  el.innerHTML = h;
+  el.querySelectorAll("[data-equip-src]").forEach(function(card) {
+    card.addEventListener("click", function() {
+      document.querySelector('[data-tab="matrix"]').click();
+      openSource(card.getAttribute("data-equip-src"));
+    });
+  });
+}
+
+/* ---- build cards ---- */
+
+function renderBuildCards() {
+  var h = "";
+  [["yours","buildA"],["theirs","buildB"]].forEach(function(pair){
+    var tag = pair[0], key = pair[1], b = DOC[key];
+    var mainSkill = (b.skills || []).filter(function(s){return s.isMain})[0];
+    h += "<div class='build-card " + tag + "'>";
+    h += "<div class='build-tag'>" + (tag==="yours" ? "Your Build" : "Imported Build") + "</div>";
+    h += "<div class='build-name'>" + esc(b.name || b.asc || b.class) + "</div>";
+    h += "<div class='build-class'>Level " + b.level + " " + esc(b.asc || b.class);
+    if (mainSkill) h += " &mdash; " + esc(mainSkill.label);
+    h += "</div></div>";
+  });
+  document.getElementById("buildCards").innerHTML = h;
+}
+
+/* ---- skill selectors ---- */
+
+function renderSkillSelectors() {
+  renderSkillOpts("skillA", DOC.buildA.skills || [], "A");
+  renderSkillOpts("skillB", DOC.buildB.skills || [], "B");
+  updateSkillCompare();
+}
+
+function renderSkillOpts(selectId, skills, side) {
+  var sel = document.getElementById(selectId);
+  sel.innerHTML = "";
+  var mainIdx = -1;
+  skills.forEach(function(sk, i) {
+    if (sk.combinedDPS <= 0 && sk.totalDot <= 0 && sk.totalDPS <= 0 && sk.averageDamage <= 0) return;
+    var opt = document.createElement("option");
+    opt.value = i;
+    var dps = sk.combinedDPS || sk.totalDPS || sk.totalDot || 0;
+    opt.textContent = sk.label + " (" + fmtDPS(dps) + " DPS)" + (sk.isMain ? " *" : "");
+    if (sk.isMain) { mainIdx = i; opt.selected = true; }
+    sel.appendChild(opt);
+  });
+  if (mainIdx === -1 && sel.options.length) { sel.options[0].selected = true; mainIdx = parseInt(sel.options[0].value); }
+  STATE["skill"+side] = mainIdx;
+  sel.addEventListener("change", function() {
+    STATE["skill"+side] = parseInt(sel.value);
+    updateSkillCompare();
+  });
+}
+
+function updateSkillCompare() {
+  var skA = (DOC.buildA.skills || [])[STATE.skillA];
+  var skB = (DOC.buildB.skills || [])[STATE.skillB];
+  var h = "";
+  h += renderSkillPanel(skA, "yours", "Your Build");
+  h += renderSkillPanel(skB, "theirs", "Imported Build");
+  document.getElementById("skillCompare").innerHTML = h;
+}
+
+function renderSkillPanel(sk, cls, title) {
+  if (!sk) return "<div class='skill-panel'><h3>" + esc(title) + "</h3><p style='color:var(--ink-dim)'>No damage skill selected</p></div>";
+  var dps = sk.combinedDPS || 0;
+  var h = "<div class='skill-panel'><h3>" + esc(sk.label);
+  if (sk.slot) h += " <span class='slot-tag'>" + esc(sk.slot) + "</span>";
+  h += "</h3><div class='skill-gems'>";
+  (sk.gems || []).forEach(function(g){ h += "<span class='gem-tag'>" + esc(g) + "</span>"; });
+  h += "</div><div class='stat-grid'>";
+
+  var stats = [
+    ["Combined DPS", dps, true],
+    ["Total DPS", sk.totalDPS],
+    ["Total DoT", sk.totalDot],
+    ["Avg Damage", sk.averageDamage],
+    ["Crit Chance", sk.critChance, false, "pct"],
+    ["Crit Multi", sk.critMulti, false, "mult"],
+    ["Hit Chance", sk.hitChance, false, "pct"],
+    ["Speed", sk.speed, false, "dec2"]
+  ];
+  stats.forEach(function(row) {
+    var label = row[0], val = row[1], hl = row[2], fmt = row[3];
+    h += "<div class='stat-item'><div class='stat-label'>" + label + "</div>";
+    h += "<div class='stat-value" + (hl ? " highlight" : "") + "'>" + (fmt ? fmtStat(val, fmt) : fmtDPS(val)) + "</div></div>";
+  });
+
+  h += "</div></div>";
+  return h;
+}
+
+/* ---- config / buffs ---- */
+
+function renderConfig() {
+  var cfgA = DOC.buildA.config || {};
+  var cfgB = DOC.buildB.config || {};
+  var allKeys = {};
+  Object.keys(cfgA).forEach(function(k){ allKeys[k] = true; });
+  Object.keys(cfgB).forEach(function(k){ allKeys[k] = true; });
+  var keys = Object.keys(allKeys).sort();
+
+  var categories = {
+    "Charges & Conditions": [], "Pantheon & Bandit": [], "Multipliers": [], "Stance & Other": []
+  };
+  keys.forEach(function(k) {
+    if (/^use.*Charges$/.test(k) || /^condition/.test(k)) categories["Charges & Conditions"].push(k);
+    else if (/^pantheon|^bandit/.test(k)) categories["Pantheon & Bandit"].push(k);
+    else if (/^multiplier/.test(k)) categories["Multipliers"].push(k);
+    else categories["Stance & Other"].push(k);
+  });
+
+  var h = "";
+  Object.keys(categories).forEach(function(cat) {
+    var catKeys = categories[cat];
+    if (!catKeys.length) return;
+    h += "<h3 style='font-family:var(--sans);font-size:12px;font-weight:600;margin:18px 0 8px;color:var(--ink-mid)'>" + esc(cat) + "</h3>";
+    h += "<div class='config-grid'>";
+    h += "<div class='config-header'>Setting</div><div class='config-header'>Your Build</div><div class='config-header'>Imported Build</div>";
+    catKeys.forEach(function(k) {
+      var a = cfgA[k], b = cfgB[k];
+      var isDiff = JSON.stringify(a) !== JSON.stringify(b);
+      var diffCls = isDiff ? " diff" : "";
+      h += "<div class='config-cell name" + diffCls + "'>" + esc(formatConfigKey(k)) + "</div>";
+      h += "<div class='config-cell" + diffCls + "'>" + formatConfigVal(a) + "</div>";
+      h += "<div class='config-cell" + diffCls + "'>" + formatConfigVal(b) + "</div>";
+    });
+    h += "</div>";
+  });
+  document.getElementById("configSection").innerHTML = h;
+}
+
+function formatConfigKey(k) {
+  return k.replace(/^(condition|use|multiplier|pantheon)/, "")
+    .replace(/([A-Z])/g, " $1").replace(/^ /, "").trim();
+}
+
+function formatConfigVal(v) {
+  if (v === undefined || v === null) return "<span class='config-val-missing'>not set</span>";
+  if (v === true) return "<span class='config-val-true'>Yes</span>";
+  if (v === false) return "<span class='config-val-false'>No</span>";
+  return esc(String(v));
+}
+
+/* ---- matrix ---- */
+
+function renderGroupSeg() {
+  var seg = document.getElementById("groupSeg");
+  seg.innerHTML = "";
+  groups().forEach(function(g) {
+    var b = document.createElement("button");
+    b.textContent = g;
+    b.setAttribute("aria-pressed", g === STATE.group ? "true" : "false");
+    b.addEventListener("click", function() {
+      STATE.group = g; STATE.sortStat = null;
+      Array.prototype.forEach.call(seg.children, function(c){ c.setAttribute("aria-pressed", c===b?"true":"false"); });
+      renderMatrix();
+    });
+    seg.appendChild(b);
+  });
+}
+
+function renderMatrix() {
+  var stats = statsInGroup(STATE.group);
+  if (stats.length && (!STATE.sortStat || !stats.some(function(s){return s.key===STATE.sortStat}))) {
+    STATE.sortStat = stats[0].key;
+  }
+  var scale = {};
+  stats.forEach(function(s) {
+    var m = Math.abs(s.b - s.a) * 0.55;
+    DOC.sources.forEach(function(src){ var c=contribOf(src,s.key); if(c) m=Math.max(m,Math.abs(c.lo),Math.abs(c.hi)); });
+    scale[s.key] = m || 1;
+  });
+  var ordered = DOC.sources.slice().sort(function(x,y) {
+    var cx=contribOf(x,STATE.sortStat),cy=contribOf(y,STATE.sortStat);
+    var mx=cx?Math.abs(cx.mean):-1,my=cy?Math.abs(cy.mean):-1;
+    if(my!==mx)return my-mx;
+    return(x.label||"").localeCompare(y.label||"");
+  });
+
+  var html = "<thead><tr><th class='src-head'><span class='stat-name'>What changed / effect on →</span></th>";
+  stats.forEach(function(s) {
+    var gap=s.b-s.a;
+    var col=gap>0?"var(--gain)":(gap<0?"var(--loss)":"var(--ink-dim)");
+    html+="<th class='stat-head' tabindex='0' role='button' data-stat='"+esc(s.key)+"'"+
+      " data-active='"+(s.key===STATE.sortStat?1:0)+"'>"+
+      "<span class='stat-name'>"+esc(s.label)+"</span>"+
+      "<span class='stat-gap' style='color:"+col+"'>"+fmtDelta(gap,s.fmt)+"</span>"+
+      "<span class='stat-vals'>"+fmtStat(s.a,s.fmt)+" → "+fmtStat(s.b,s.fmt)+"</span></th>";
+  });
+  html+="</tr></thead><tbody>";
+
+  ordered.forEach(function(src) {
+    html+="<tr class='kind-"+esc(src.kind)+"' data-src='"+esc(src.id)+"'"+(STATE.selected===src.id?" data-sel='1'":"")+">";
+    html+="<td class='src'><button class='src-btn' data-src='"+esc(src.id)+"'>"+
+      "<span class='src-kind'>"+esc(src.kind)+"</span>"+
+      "<span class='src-label'>"+esc(src.label)+"</span>"+
+      swapLine(src)+"</button></td>";
+    stats.forEach(function(s){ html+=cellHTML(contribOf(src,s.key),scale[s.key],s); });
+    html+="</tr>";
+  });
+
+  html+="<tr class='residual'><td class='src'><span class='src-kind'>calc</span>"+
+    "<span class='src-label'>Interaction &amp; unattributed</span>"+
+    "<span class='src-swap'>what no single change explains</span></td>";
+  stats.forEach(function(s){ var r=residualFor(s); html+=cellHTML({mean:r,lo:r,hi:r,split:false},scale[s.key],s); });
+  html+="</tr></tbody>";
+
+  document.getElementById("matrix").innerHTML = html;
+  wireMatrix();
+}
+
+function swapLine(src) {
+  if(src.kind==="tree") return "<span class='src-swap'>"+esc(src.note||(src.detail?src.detail.length+" nodes":""))+"</span>";
+  var a=src.a||{},b=src.b||{};
+  if(!a.title&&!b.title) return "<span class='src-swap'>"+esc(src.note||"")+"</span>";
+  return "<span class='src-swap'>"+
+    "<span class='rar-"+esc(a.rarity||"NONE")+"'>"+esc(a.title||"(none)")+"</span>"+
+    "<span class='arrow'>→</span>"+
+    "<span class='rar-"+esc(b.rarity||"NONE")+"'>"+esc(b.title||"(none)")+"</span></span>";
+}
+
+function cellHTML(c,scale,stat) {
+  if(!c||c.mean===0) return "<td class='cell'><div class='cellwrap'><div class='axis'></div></div></td>";
+  var pct=function(v){return Math.min(50,Math.abs(v)/scale*50)};
+  var mainW=pct(c.mean),mainL=c.mean>=0?50:50-mainW;
+  var mainCls=c.mean>=0?"bar-pos":"bar-neg";
+  var rangeHTML="";
+  if(c.split){
+    var lo=Math.max(-scale,c.lo),hi=Math.min(scale,c.hi);
+    var l=50+(lo/scale)*50,w=Math.max(1.5,((hi-lo)/scale)*50);
+    rangeHTML="<div class='bar-range "+(c.mean>=0?"range-pos":"range-neg")+
+      "' style='left:"+l.toFixed(2)+"%;width:"+w.toFixed(2)+"%'></div>";
+  }
+  var sig=Math.abs(c.mean)>scale*0.12?1:0;
+  return "<td class='cell' data-sig='"+sig+"'><div class='cellwrap'>"+
+    "<div class='axis'></div>"+rangeHTML+
+    "<div class='bar-main "+mainCls+"' style='left:"+mainL.toFixed(2)+"%;width:"+mainW.toFixed(2)+"%'></div>"+
+    (c.split?"<span class='cell-flag' title='Measurement directions disagree'>≈</span>":"")+
+    "<span class='cell-num'>"+fmtDelta(c.mean,stat.fmt)+"</span></div></td>";
+}
+
+function wireMatrix() {
+  document.querySelectorAll(".src-btn").forEach(function(b){
+    b.addEventListener("click",function(){openSource(b.getAttribute("data-src"))});
+  });
+  document.querySelectorAll(".stat-head").forEach(function(h){
+    var act=function(){
+      var k=h.getAttribute("data-stat");
+      if(STATE.sortStat===k){openBridge(k)}else{STATE.sortStat=k;renderMatrix()}
+    };
+    h.addEventListener("click",act);
+    h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}});
+  });
+}
+
+/* ---- drawer: source detail ---- */
+
+function openSource(id) {
+  var src = DOC.sources.filter(function(s){return s.id===id})[0];
+  if(!src) return;
+  STATE.selected = id; renderMatrix();
+
+  var h="<h2>"+esc(src.label)+"</h2>";
+  h+="<p class='drawer-sub'>"+esc(src.kind==="tree"?(src.note||"passive tree"):"gear / setup change")+"</p>";
+
+  if(src.kind==="tree"&&src.detail){
+    h+="<div class='sec-label'>Nodes</div>";
+    src.detail.forEach(function(n){h+="<div class='modline mod-add'>"+esc(n)+"</div>"});
+  } else if(src.a||src.b){
+    var la=((src.a&&src.a.raw)||"").split(/\r?\n/).filter(Boolean);
+    var lb=((src.b&&src.b.raw)||"").split(/\r?\n/).filter(Boolean);
+    if(la.length||lb.length){
+      h+="<div class='sec-label'>Mod differences</div>"+diffLines(la,lb);
+    } else {
+      h+="<div class='sec-label'>Change</div>";
+      h+="<div class='modline mod-del'>"+esc((src.a&&src.a.title)||"(none)")+"</div>";
+      h+="<div class='modline mod-add'>"+esc((src.b&&src.b.title)||"(none)")+"</div>";
+    }
+  }
+
+  h+="<div class='sec-label'>Measured effect</div>";
+  var any=false, wide=false;
+  DOC.stats.forEach(function(s){
+    var c=contribOf(src,s.key);
+    if(!c||c.mean===0) return;
+    any=true; if(c.split) wide=true;
+    var col=c.mean>0?"var(--gain)":"var(--loss)";
+    var extra=c.split?" <span style='color:var(--ink-dim)'>("+fmtDelta(c.lo,s.fmt)+" … "+fmtDelta(c.hi,s.fmt)+")</span>":"";
+    h+="<div class='kv'><span class='k'>"+esc(s.label)+"</span><span class='v' style='color:"+col+"'>"+fmtDelta(c.mean,s.fmt)+extra+"</span></div>";
+  });
+  if(!any) h+="<div class='modline mod-same'>No measurable effect.</div>";
+  if(wide) h+="<p class='caveat'>The two measurement directions disagree for stats marked with a range — this change depends on the rest of the imported build.</p>";
+
+  document.getElementById("drawerBody").innerHTML = h;
+  setDrawer(true);
+}
+
+function diffLines(a,b){
+  var setA={},setB={},out="";
+  a.forEach(function(l){setA[l]=(setA[l]||0)+1});
+  b.forEach(function(l){setB[l]=(setB[l]||0)+1});
+  a.forEach(function(l){if(!setB[l])out+="<div class='modline mod-del'>"+esc(l)+"</div>"});
+  b.forEach(function(l){if(!setA[l])out+="<div class='modline mod-add'>"+esc(l)+"</div>"});
+  var shared=a.filter(function(l){return setB[l]});
+  if(shared.length){out+="<div class='sec-label'>Unchanged</div>";shared.forEach(function(l){out+="<div class='modline mod-same'>"+esc(l)+"</div>"})}
+  return out;
+}
+
+/* ---- drawer: bridge ---- */
+
+function openBridge(statKey) {
+  var stat=DOC.stats.filter(function(s){return s.key===statKey})[0];
+  if(!stat) return;
+  var steps=[];
+  DOC.sources.forEach(function(src){
+    var c=contribOf(src,statKey);
+    if(c&&c.mean!==0)steps.push({label:src.label,kind:src.kind,v:c.mean,split:c.split});
+  });
+  steps.sort(function(x,y){return Math.abs(y.v)-Math.abs(x.v)});
+  var res=residualFor(stat);
+  if(Math.abs(res)>1e-9) steps.push({label:"Interaction & unattributed",kind:"calc",v:res,residual:true});
+  var maxStep=steps.reduce(function(m,s){return Math.max(m,Math.abs(s.v))},1e-9);
+
+  var h="<h2>"+esc(stat.label)+"</h2>";
+  h+="<p class='drawer-sub'>walking the gap from your build to theirs</p>";
+  h+="<div class='bridge-step bridge-anchor'><span class='bl'>Your build</span><span></span><span class='bv'>"+fmtStat(stat.a,stat.fmt)+"</span></div>";
+  steps.forEach(function(s){
+    var w=Math.max(1.5,Math.abs(s.v)/maxStep*50),left=s.v>=0?50:50-w;
+    var col=s.residual?"var(--unknown)":(s.v>=0?"var(--gain)":"var(--loss)");
+    var hatch=s.residual?"background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(0,0,0,.5) 3px 6px);":"";
+    h+="<div class='bridge-step'><span class='bl'>"+esc(s.label)+(s.split?" ≈":"")+"</span>"+
+      "<span class='bridge-track'><span class='bridge-fill' style='left:"+left.toFixed(2)+"%;width:"+w.toFixed(2)+"%;background:"+col+";"+hatch+"'></span></span>"+
+      "<span class='bv' style='color:"+col+"'>"+fmtDelta(s.v,stat.fmt)+"</span></div>";
+  });
+  h+="<div class='bridge-step bridge-anchor'><span class='bl'>Imported build</span><span></span><span class='bv'>"+fmtStat(stat.b,stat.fmt)+"</span></div>";
+
+  var top=steps.filter(function(s){return!s.residual}).slice(0,3);
+  if(top.length){
+    h+="<div class='sec-label'>Reading this</div>";
+    h+="<p style='font-family:var(--sans);font-size:12px;color:var(--ink-mid);margin:0'>Most of the movement in "+
+      esc(stat.label.toLowerCase())+" sits in "+
+      top.map(function(s){return"<strong style='color:var(--ink)'>"+esc(s.label)+"</strong>"}).join(", ")+
+      ". Steps marked ≈ measured differently depending on direction.</p>";
+  }
+  document.getElementById("drawerBody").innerHTML=h;
+  setDrawer(true);
+}
+
+function setDrawer(open) {
+  var d=document.getElementById("drawer");
+  d.setAttribute("data-open",open?"1":"0");
+  d.setAttribute("aria-hidden",open?"false":"true");
+}
+
+/* ---- compare builds via API ---- */
+
+function setLinkStatus(msg, isError) {
+  var el = document.getElementById("linkStatus");
+  el.textContent = msg;
+  el.className = "link-status" + (isError ? " error" : "");
+}
+
+function showLinkForm(prefill) {
+  document.getElementById("app").style.display = "none";
+  document.getElementById("drop").style.display = "";
+  setLinkStatus("", false);
+  if (prefill) {
+    document.getElementById("linkA").value = STATE.linkA || "";
+    document.getElementById("linkB").value = STATE.linkB || "";
+  }
+}
+
+function compareBuilds(linkA, linkB) {
+  var btn = document.getElementById("btnCompare");
+  btn.disabled = true;
+  setLinkStatus("Fetching builds and running the calc engine — this can take up to a minute…", false);
+
+  fetch(API_BASE + "/api/diff", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ a: linkA, b: linkB })
+  })
+    .then(function(res) {
+      return res.json().catch(function() { return {}; }).then(function(data) {
+        if (!res.ok) throw new Error(data.error || ("Server error (" + res.status + ")"));
+        return data;
+      });
+    })
+    .then(function(data) {
+      STATE.linkA = linkA; STATE.linkB = linkB;
+      setLinkStatus("", false);
+      load(data);
+    })
+    .catch(function(err) {
+      setLinkStatus("Couldn't compare builds: " + err.message, true);
+    })
+    .finally(function() { btn.disabled = false; });
+}
+
+document.getElementById("btnCompare").addEventListener("click", function() {
+  var a = document.getElementById("linkA").value.trim();
+  var b = document.getElementById("linkB").value.trim();
+  if (!a || !b) { setLinkStatus("Paste a link or export code for both builds.", true); return; }
+  compareBuilds(a, b);
+});
+[document.getElementById("linkA"), document.getElementById("linkB")].forEach(function(inp) {
+  inp.addEventListener("keydown", function(e) { if (e.key === "Enter") document.getElementById("btnCompare").click(); });
+});
+document.getElementById("btnChangeBuilds").addEventListener("click", function() { showLinkForm(true); });
+
+/* ---- file loading ---- */
+
+document.getElementById("btnPick").addEventListener("click",function(){document.getElementById("fileInput").click()});
+document.getElementById("btnLoadNew").addEventListener("click",function(){document.getElementById("fileInput").click()});
+document.getElementById("fileInput").addEventListener("change",function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){try{load(JSON.parse(r.result))}catch(err){alert("Couldn't parse: "+err.message)}};
+  r.readAsText(f);
+});
+
+var drop=document.getElementById("drop");
+["dragenter","dragover"].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag-over")})});
+["dragleave","drop"].forEach(function(ev){document.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag-over")})});
+document.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){try{load(JSON.parse(r.result))}catch(err){alert("Couldn't parse: "+err.message)}};
+  r.readAsText(f);
+});
+
+document.getElementById("drawerClose").addEventListener("click",function(){setDrawer(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")setDrawer(false)});
+document.getElementById("btnBridge").addEventListener("click",function(){if(STATE.sortStat)openBridge(STATE.sortStat)});
+
+/* auto-load if embedded */
+window.__DEMO__ = /*__DEMO_JSON__*/null;
+if (window.__DEMO__) { document.addEventListener("DOMContentLoaded", function(){ load(window.__DEMO__); }); }
+</script>
+</body>
+</html>

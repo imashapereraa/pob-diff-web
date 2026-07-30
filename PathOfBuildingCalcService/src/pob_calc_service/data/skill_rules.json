@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "activeSkillRules": {
+    "FrostBoltNova": {
+      "source": "Vortex",
+      "modifiers": [
+        {"name": "DotIsSpell", "modifierType": "FLAG", "valueSource": "constant", "constant": true}
+      ]
+    }
+  },
+  "supportRules": {
+    "SupportControlledDestruction": {
+      "source": "Controlled Destruction",
+      "compatibleSkillIds": ["FrostBoltNova"],
+      "modifiers": [
+        {"name": "Damage", "modifierType": "MORE", "valueSource": "level_stat", "sourceStat": "support_controlled_destruction_spell_damage_+%_final"},
+        {"name": "SpellDamage", "modifierType": "INC", "valueSource": "quality", "multiplier": 0.5, "qualityId": "Default"}
+      ]
+    },
+    "SupportDamageAgainstChilled": {
+      "source": "Hypothermia",
+      "compatibleSkillIds": ["FrostBoltNova"],
+      "modifiers": [
+        {"name": "DamageAgainstChilled", "modifierType": "MORE", "valueSource": "level_stat", "sourceStat": "support_hypothermia_damage_+%_vs_chilled_enemies_final"},
+        {"name": "ColdDamageOverTime", "modifierType": "MORE", "valueSource": "level_stat", "sourceStat": "support_hypothermia_cold_damage_over_time_+%_final"}
+      ]
+    },
+    "SupportRapidDecay": {
+      "source": "Swift Affliction",
+      "compatibleSkillIds": ["FrostBoltNova"],
+      "modifiers": [
+        {"name": "DamageOverTime", "modifierType": "MORE", "valueSource": "level_stat", "sourceStat": "support_rapid_decay_damage_over_time_+%_final"},
+        {"name": "SkillDuration", "modifierType": "INC", "valueSource": "level_stat", "sourceStat": "support_swift_affliction_skill_effect_and_damaging_ailment_duration_+%_final"}
+      ]
+    },
+    "SupportEfficacy": {
+      "source": "Efficacy",
+      "compatibleSkillIds": ["FrostBoltNova"],
+      "modifiers": [
+        {"name": "DamageOverTime", "modifierType": "MORE", "valueSource": "level_stat", "sourceStat": "support_efficacy_damage_over_time_+%_final"},
+        {"name": "SkillDuration", "modifierType": "INC", "valueSource": "level_stat", "sourceStat": "skill_effect_duration_+%"},
+        {"name": "DamageOverTime", "modifierType": "INC", "valueSource": "quality", "multiplier": 0.5, "qualityId": "Default"}
+      ]
+    },
+    "SupportConcentratedEffect": {
+      "source": "Concentrated Effect",
+      "compatibleSkillIds": ["FrostBoltNova"],
+      "modifiers": [
+        {"name": "AreaOfEffect", "modifierType": "MORE", "valueSource": "level_stat", "sourceStat": "support_concentrated_effect_skill_area_of_effect_+%_final"},
+        {"name": "AreaDamage", "modifierType": "MORE", "valueSource": "level_stat", "sourceStat": "support_area_concentrate_area_damage_+%_final"}
+      ]
+    }
+  }
+}

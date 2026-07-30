@@ -1,0 +1,1 @@
+"""Path of Building calculator service."""

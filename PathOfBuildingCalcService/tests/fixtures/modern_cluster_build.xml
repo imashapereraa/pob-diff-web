@@ -1,0 +1,141 @@
+<!-- Sanitized structural fixture derived from https://pobb.in/_XyZhTK81T2A on 2026-07-30. -->
+<PathOfBuilding>
+  <Build level="100" targetVersion="3_0" className="Witch" ascendClassName="Elementalist" mainSocketGroup="4"/>
+  <Skills activeSkillSet="1">
+    <SkillSet id="1">
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="true" slot="Body Armour" mainActiveSkill="1" mainActiveSkillCalcs="1">
+        <Gem nameSpec="Ethereal Knives of the Massacre" skillId="EtherealKnivesAltY" level="20" quality="20" enabled="true"/>
+      </Skill>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+      <Skill enabled="false"/>
+    </SkillSet>
+  </Skills>
+  <Tree activeSpec="1">
+    <Spec clusterHashFormatVersion="2"
+          masteryEffects="{39836,28638},{63861,2987},{857,51424},{9586,9986},{34723,40307},{12125,34242},{5826,2198}"
+          ascendClassId="2"
+          secondaryAscendClassId="9"
+          classId="3"
+          treeVersion="3_29"
+          nodes="65875,39841,66899,54447,20987,21984,27656,9586,48556,33310,63447,27788,47949,3872,31703,8948,61981,47767,61419,22748,20807,56158,18769,16954,2311,29712,32710,33753,60989,12783,23334,65808,66576,66832,59585,13170,18182,65824,10843,857,58998,35255,4367,37671,31958,47873,52502,9408,38947,57226,48971,36287,14292,61653,45329,29629,12888,65872,12125,49605,66896,66578,66834,21958,9797,4036,65818,66586,66842,6797,258,65826,65834,39836,5826,6910,5296,61834,25757,65881,32740,66905,36858,60405,21033,44184,65552,65562,65554,60735,12613,14936,35233,47306,25260,56075,32210,18436,65888,21678,22618,27038,56295,53456,34723,27659,65568,27415,15117,19501,63039,36678,63861,20528,48778,49900,15228,65890,60440,64583,16023,1461,8638,46277,9261,65898,65578,65810,41263,65570,32763,7960,41635">
+      <Sockets>
+        <Socket nodeId="9408" itemId="18"/>
+        <Socket nodeId="33753" itemId="16"/>
+        <Socket nodeId="29712" itemId="19"/>
+        <Socket nodeId="7960" itemId="5"/>
+        <Socket nodeId="32763" itemId="11"/>
+        <Socket nodeId="13170" itemId="14"/>
+        <Socket nodeId="64583" itemId="13"/>
+        <Socket nodeId="21984" itemId="1"/>
+        <Socket nodeId="6910" itemId="8"/>
+      </Sockets>
+      <Overrides>
+        <Override nodeId="857" dn="Runegraft of the Spellbound"
+                  icon="Art/2DArt/SkillIcons/passives/AtlasTrees/RuneGraftingIcon26.png"
+                  activeEffectImage="Art/2DArt/UIImages/InGame/Village/RuneCraftingPassiveBG.png"/>
+      </Overrides>
+    </Spec>
+  </Tree>
+  <Items>
+    <Item id="1">Rarity: RARE
+Phoenix Star
+Large Cluster Jewel
+Adds 8 Passive Skills
+2 Added Passive Skills are Jewel Sockets
+Added Small Passive Skills grant: 12% increased Chaos Damage
+Added Small Passive Skills also grant: 2% increased Damage
+Added Small Passive Skills also grant: +3 to Strength
+1 Added Passive Skill is Unspeakable Gifts
+1 Added Passive Skill is Unwaveringly Evil</Item>
+    <Item id="5">Rarity: RARE
+Entropy Shine
+Large Cluster Jewel
+Adds 8 Passive Skills
+2 Added Passive Skills are Jewel Sockets
+Added Small Passive Skills grant: 12% increased Chaos Damage
+Added Small Passive Skills also grant: +13 to Armour
+Added Small Passive Skills also grant: +2% to Fire Resistance
+1 Added Passive Skill is Touch of Cruelty
+1 Added Passive Skill is Unspeakable Gifts</Item>
+    <Item id="8">Rarity: RARE
+Loath Joy
+Medium Cluster Jewel
+Adds 5 Passive Skills
+1 Added Passive Skill is a Jewel Socket
+Added Small Passive Skills grant: 10% increased Damage while affected by a Herald
+Added Small Passive Skills also grant: 1% increased Attack and Cast Speed while affected by a Herald
+Added Small Passive Skills also grant: +3% to Fire Resistance
+1 Added Passive Skill is Empowered Envoy
+1 Added Passive Skill is Endbringer</Item>
+    <Item id="11">Rarity: RARE
+Vivid Essence
+Large Cluster Jewel
+Adds 8 Passive Skills
+2 Added Passive Skills are Jewel Sockets
+Added Small Passive Skills grant: 12% increased Chaos Damage
+Added Small Passive Skills also grant: +2% to Fire Resistance
+Added Small Passive Skills also grant: +6 to Maximum Mana
+1 Added Passive Skill is Unspeakable Gifts
+1 Added Passive Skill is Unwaveringly Evil</Item>
+    <Item id="13">Rarity: RARE
+Phoenix Shard
+Medium Cluster Jewel
+Adds 4 Passive Skills
+1 Added Passive Skill is a Jewel Socket
+Added Small Passive Skills grant: 10% increased Damage while affected by a Herald
+Added Small Passive Skills also grant: +3 to Intelligence
+Added Small Passive Skills also grant: +5% to Lightning Resistance
+1 Added Passive Skill is Empowered Envoy
+1 Added Passive Skill is Endbringer</Item>
+    <Item id="14">Rarity: RARE
+Rapture Vessel
+Medium Cluster Jewel
+Adds 4 Passive Skills
+1 Added Passive Skill is a Jewel Socket
+Added Small Passive Skills grant: 10% increased Damage while affected by a Herald
+Added Small Passive Skills also grant: +2 to Intelligence
+Added Small Passive Skills also grant: 5% increased Mana Regeneration Rate
+1 Added Passive Skill is Empowered Envoy
+1 Added Passive Skill is Endbringer</Item>
+    <Item id="16">Rarity: RARE
+Loath Spark
+Medium Cluster Jewel
+Adds 5 Passive Skills
+1 Added Passive Skill is a Jewel Socket
+Added Small Passive Skills grant: 10% increased Damage while affected by a Herald
+Added Small Passive Skills also grant: +3% to Fire Resistance
+Added Small Passive Skills also grant: Regenerate 0.15% of Life per Second
+1 Added Passive Skill is Empowered Envoy
+1 Added Passive Skill is Endbringer</Item>
+    <Item id="18">Rarity: RARE
+Blight Desire
+Medium Cluster Jewel
+Adds 5 Passive Skills
+1 Added Passive Skill is a Jewel Socket
+Added Small Passive Skills grant: 10% increased Damage while affected by a Herald
+Added Small Passive Skills also grant: +4% to Chaos Resistance
+Added Small Passive Skills also grant: +2 to Strength
+1 Added Passive Skill is Empowered Envoy
+1 Added Passive Skill is Endbringer</Item>
+    <Item id="19">Rarity: RARE
+Honour Ruin
+Medium Cluster Jewel
+Adds 5 Passive Skills
+1 Added Passive Skill is a Jewel Socket
+Added Small Passive Skills grant: 10% increased Damage while affected by a Herald
+Added Small Passive Skills also grant: +5 to Dexterity
+Added Small Passive Skills also grant: +3 to Strength
+1 Added Passive Skill is Empowered Envoy
+1 Added Passive Skill is Endbringer</Item>
+  </Items>
+</PathOfBuilding>
